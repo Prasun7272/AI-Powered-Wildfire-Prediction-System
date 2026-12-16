@@ -20,7 +20,7 @@ st.warning(
 )
 
 if not MODEL_PATH.exists() or not METRICS_PATH.exists():
-    st.error("Missing trained model. Run py train.py --csv Algerian_forest_fires_dataset_UPDATE.csv")
+    st.error("Missing trained model. Run python train.py, then restart the dashboard. See the README for offline dataset instructions.")
     st.stop()
 
 # Never open untrusted joblib files: deserialization can execute code.
@@ -192,11 +192,11 @@ if HISTORY_PATH.exists():
 else:
     st.info(
         "Historical charts require a locally saved dataset snapshot. Retrain using "
-        "py train.py --csv Algerian_forest_fires_dataset_UPDATE.csv and restart Streamlit."
+        "python train.py and restart Streamlit."
     )
 
 with st.expander("Methodology, scope, and data attribution"):
     st.write("Dataset: UCI Algerian Forest Fires; Bejaia and Sidi Bel-Abbes regions, June–September 2012.")
-    st.write("Rain uses daily millimeters, unlike the original main.py seven-day rainfall in inches. Vegetation proximity is not in this dataset and was omitted.")
+    st.write("Rain is measured in daily millimeters. Vegetation proximity is not available in the source dataset and is not a model input.")
     st.write("The chronological split holds out later dates but does not validate other years, locations or future ignition forecasts.")
     st.markdown("[Source: UCI Algerian Forest Fires](https://archive.ics.uci.edu/dataset/547/algerian+forest+fires+dataset)")

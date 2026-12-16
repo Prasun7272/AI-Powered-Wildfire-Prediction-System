@@ -4,4 +4,7 @@ __pycache__/
 venv/
 .pytest_cache/
 artifacts/
+Algerian_forest_fires_dataset_UPDATE.csv
+.env
+.streamlit/secrets.toml
 .DS_Store

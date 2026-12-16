@@ -1,85 +1,114 @@
-# AI-Powered Wildfire Conditions Explorer
+# AI-Powered Wildfire Prediction System
 
-A machine-learning extension of the original Wildfire Risk Alert System. The original rule-based Python coursework project is **unchanged** in main.py.
+[![Python tests](https://github.com/Prasun7272/AI-Powered-Wildfire-Prediction-System/actions/workflows/python-tests.yml/badge.svg)](https://github.com/Prasun7272/AI-Powered-Wildfire-Prediction-System/actions/workflows/python-tests.yml)
 
-**Important:** Educational prototype only. It classifies *same-day observed fire/non-fire weather conditions* in a small historical dataset. It does **not** forecast future wildfires or provide safety advice.
+An interactive machine learning application that analyzes environmental conditions associated with recorded forest fires. It combines a Random Forest classifier, a Logistic Regression baseline, historical data visualization, and a Streamlit dashboard.
 
-## What was added
+The project demonstrates an end-to-end data science workflow: collecting and cleaning real-world data, training and evaluating models, and presenting results through an interactive application.
 
-- Random Forest model trained using real labels from the [UCI Algerian Forest Fires dataset](https://archive.ics.uci.edu/dataset/547/algerian+forest+fires+dataset), with observations from two Algerian regions during June–September 2012.
-- Logistic regression baseline for comparison.
-- Chronological train/test split holding out the most recent 20% of distinct dates, with accuracy, fire-class precision/recall/F1, ROC AUC and confusion matrix.
-- Streamlit dashboard to enter weather conditions, inspect an uncalibrated fire-class score, compare models and visualize feature importance.
-- Unit tests and GitHub Actions workflow.
-- Historical observation trends and selectable weather-variable scatterplots.
-- Random Forest confusion matrix heatmap and side-by-side model performance chart.
-- Interactive two-scenario comparison with input-range warnings.
+> **Scope:** Despite the repository name, this is an educational same-day fire/non-fire classification prototype, not a forecast of future wildfires or an operational safety tool.
 
-## How to run
+## Features
 
-Python 3.10 or later is required.
+| Feature | Description |
+| --- | --- |
+| Weather classification | Enter temperature, relative humidity, wind speed, and daily rainfall to obtain a model score and class label. |
+| Scenario comparison | Compare two hypothetical weather observations side by side, with warnings for inputs outside the training range. |
+| Model evaluation | Compare Random Forest and Logistic Regression using accuracy, precision, recall, F1-score, and ROC AUC on the same chronological holdout. |
+| Confusion matrix | Visualize correct and incorrect Random Forest classifications. |
+| Feature importance | Explore the relative importance of the four input variables in the Random Forest model. |
+| Historical analytics | Explore recorded fire/non-fire labels over time, weather-variable scatterplots, and class distribution. |
 
-1. Clone the repository and check out the feature/ai-wildfire-prediction branch.
-2. Create and activate a Python virtual environment.
-3. Install dependencies: pip install -r requirements.txt
-4. Train the model: python train.py
-5. Launch the dashboard: streamlit run app.py
+## Technology stack
 
-Training downloads the original UCI ZIP archive and writes ignored model/metrics artifacts to artifacts/. For offline training, download the source CSV from UCI and pass it with the --csv option to train.py.
+**Python · pandas · scikit-learn · Streamlit · Altair · joblib · unittest · GitHub Actions**
 
-Run tests: python -m unittest discover -s tests -v
+## Getting started
 
-Run the original rule-based CLI: python main.py
+Requires Python 3.10 or newer (Python 3.11 is used in CI).
 
-## Files
+Clone the repository and install its dependencies in a virtual environment:
 
-- main.py — original, unchanged coursework project.
-- wildfire_ml.py — data loading, model training, metrics, and inference.
-- train.py — training entry point.
-- app.py — Streamlit dashboard.
-- tests/test_wildfire_ml.py — unit tests.
-- .github/workflows/python-tests.yml — automated test workflow.
+```bash
+git clone https://github.com/Prasun7272/AI-Powered-Wildfire-Prediction-System.git
+cd AI-Powered-Wildfire-Prediction-System
+python -m venv .venv
+```
 
-## Technical and safety limitations
+Activate the environment:
 
-This data covers two regions of Algeria in 2012. The training labels denote observed fire/non-fire conditions, not future ignition events. The classifier's score is **not a calibrated chance of wildfire occurring**. Its accuracy has not been established outside the source data. Temperature is in Celsius, wind in km/h, and rainfall is daily mm; the original main.py uses Fahrenheit, mph and seven-day inches. Vegetation proximity from the original project is omitted because the UCI data lack this feature.
+- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
+- macOS/Linux: `source .venv/bin/activate`
 
-For genuine future wildfire prediction one would need historical ignitions and non-ignitions, weather forecasts available ahead of time, location and vegetation data, carefully designed temporal/spatial testing, and independent validation.
+Then install dependencies, train both models, and launch the dashboard:
 
-Dataset: Abid, F. (2019), Algerian Forest Fires, UCI Machine Learning Repository, DOI: https://doi.org/10.24432/C5KW4N . Licensed CC BY 4.0.
+```bash
+python -m pip install -r requirements.txt
+python train.py
+python -m streamlit run app.py
+```
 
-## Possible resume bullets (after training and verifying results)
+Training downloads the UCI dataset and creates local model, metrics, and historical data files in `artifacts/`. Open the local URL printed by Streamlit (usually http://localhost:8501).
 
-- Extended a rule-based wildfire assessment project with a Random Forest classifier trained on real historical weather/fire observations.
-- Developed a reproducible preprocessing pipeline, chronological train/test split, logistic regression baseline, and evaluation using classification metrics.
-- Created an interactive Streamlit dashboard for weather-condition classification, feature importance, and input-range warnings.
+### Using a local dataset
 
-## Dashboard guide (new visuals)
+If the automatic download fails, download and extract the CSV from the [UCI dataset page](https://archive.ics.uci.edu/dataset/547/algerian+forest+fires+dataset). Place `Algerian_forest_fires_dataset_UPDATE.csv` in the repository folder, then run:
 
-**1. Weather classification:** Submit a weather observation to see a Random Forest class label and its *uncalibrated* score. An alert appears when inputs fall outside the training data range.
+```bash
+python train.py --csv Algerian_forest_fires_dataset_UPDATE.csv
+python -m streamlit run app.py
+```
 
-**2. Scenario comparison:** Enter two sets of temperature, humidity, wind and daily rainfall readings. Click **Compare scenarios** to display their scores, classifications, warnings and a side-by-side chart. Scenarios are hypothetical, not future forecasts.
+On Windows, use `py` instead of `python` if needed. Retrain after updating the code or dependencies. Only load model artifacts generated by your own training process.
 
-**3. Model comparison and confusion matrix:** Compare Random Forest with a logistic regression baseline on the same chronological holdout. Accuracy, precision, recall, F1 and ROC AUC are shown side by side. The confusion matrix for the Random Forest has actual classes in rows and predicted classes in columns. It counts **observations**, not unique wildfire events.
+## Machine learning methodology
 
-**4. Historical trends:** Explore dates, recorded fire/non-fire labels, class distribution and selectable weather-feature scatterplots. Training saves the cleaned UCI observations to artifacts/historical_observations.csv. This is generated locally and intentionally excluded from git. Retrain once with the original UCI CSV to create the file and unlock charts.
+**1. Data preparation.** Parse the original CSV, normalize labels, remove malformed rows, and select four weather features: temperature (°C), relative humidity (%), wind speed (km/h), and rainfall (mm/day). The target is the recorded fire/non-fire class.
 
-### Windows commands and offline dataset instructions
+**2. Temporal validation.** Hold out the latest approximately 20% of distinct observation dates for testing. All observations on a given date stay in the same partition.
 
-After downloading the AI development branch ZIP and extracting it, open its folder in VS Code. In PowerShell:
+**3. Training.** Fit a class-weighted Random Forest with 200 trees and a fixed random seed. Train a class-weighted Logistic Regression baseline using standardization fitted on the training data.
 
-    py -m pip install -r requirements.txt
-    py train.py --csv Algerian_forest_fires_dataset_UPDATE.csv
-    py -m streamlit run app.py
+**4. Evaluation.** Evaluate both classifiers on the same held-out dates. The positive class is fire. Precision, recall, F1, accuracy, ROC AUC (when both classes are present), and confusion matrices are computed by the training script.
 
-The CSV must be located beside train.py, or replace the CSV name with its full local file path. You can get the original CSV from the UCI dataset linked above. Using a local CSV avoids SSL certificate problems while downloading through Python.
+**5. Inference and visualization.** Save the Random Forest and its training feature ranges, both models' evaluation metrics, and the cleaned historical data. The dashboard uses the saved artifacts for inference and visual analysis.
 
-**If you already trained the earlier version**, you must retrain using the updated train.py to generate the historical snapshot and refreshed model artifacts. Restart Streamlit after retraining.
+## Repository structure
 
-To run automated tests locally:
+```text
+.
+├── app.py                       # Streamlit dashboard
+├── train.py                     # Training and evaluation entry point
+├── wildfire_ml.py               # Preprocessing, modeling, inference
+├── requirements.txt             # Python dependencies
+├── tests/
+│   └── test_wildfire_ml.py       # Automated unit and training tests
+└── .github/workflows/
+    └── python-tests.yml         # Continuous integration
+```
 
-    py -m unittest discover -s tests -v
+The generated `artifacts/` directory is excluded from version control.
 
-### Interpretation
+## Testing
 
-Dates show recorded observations from the source dataset, not a general history of wildfires. Counts of rows labeled "Fire" are not counts of unique fire incidents. Comparing two scenarios does not estimate real wildfire danger or provide probability calibration. Always follow local fire officials for real-world safety decisions.
+```bash
+python -m unittest discover -s tests -v
+```
+
+Tests cover CSV parsing, chronological partitioning, prediction validation, historical aggregation, scenario comparison, and generation of training artifacts. The same suite runs through GitHub Actions on pushes and pull requests. Tests use synthetic fixtures and do not require downloading the dataset.
+
+## Dataset and limitations
+
+The [Algerian Forest Fires dataset](https://archive.ics.uci.edu/dataset/547/algerian+forest+fires+dataset) contains historical observations from the Bejaia and Sidi Bel-Abbes regions of Algeria, covering June–September 2012.
+
+Source: Abid, F. (2019). *Algerian Forest Fires*. UCI Machine Learning Repository. [DOI: 10.24432/C5KW4N](https://doi.org/10.24432/C5KW4N). Dataset license: CC BY 4.0.
+
+- The model classifies same-day observations; it does not predict future ignition.
+- Model scores are uncalibrated, not real-world wildfire probabilities.
+- The small dataset covers two regions and one season; performance has not been validated for other locations or years.
+- Historical counts represent labeled observations, not unique wildfire incidents.
+- Feature importance describes the model, not causal relationships.
+
+## Author
+
+Prasun Gajurel — [GitHub profile](https://github.com/Prasun7272)
